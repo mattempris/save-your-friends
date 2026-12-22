@@ -1,0 +1,176 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overscroll-behavior: none;
+}
+
+canvas {
+  display: block;
+  background: #000;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- touch controls (only when a touch screen is in use) ---------- */
+
+#touch {
+  display: none;
+}
+
+body.touch {
+  /* game picture at the top, spare space at the bottom for thumbs */
+  align-items: flex-start;
+  height: 100dvh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.touch #touch {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+}
+
+#touch .pad,
+#touch .acts,
+#touch .sys {
+  position: fixed;
+  display: none;
+}
+
+/* D-pad: bottom left */
+#touch .pad {
+  --size: clamp(130px, 26vmin, 210px);
+  left: calc(env(safe-area-inset-left) + 3vmin);
+  bottom: calc(env(safe-area-inset-bottom) + 3vmin);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: rgba(20, 14, 48, 0.45);
+  border: 2px solid rgba(79, 216, 255, 0.55);
+  box-shadow: 0 0 12px rgba(79, 216, 255, 0.35);
+}
+
+#touch .pad span {
+  position: absolute;
+  color: rgba(216, 208, 255, 0.8);
+  font-size: calc(var(--size) * 0.17);
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+#touch .pad .u { left: 50%; top: 17%; }
+#touch .pad .d { left: 50%; top: 83%; }
+#touch .pad .l { left: 17%; top: 50%; }
+#touch .pad .r { left: 83%; top: 50%; }
+#touch .pad.on-u .u,
+#touch .pad.on-d .d,
+#touch .pad.on-l .l,
+#touch .pad.on-r .r {
+  color: #ffe14f;
+  text-shadow: 0 0 8px #ffe14f;
+}
+
+/* Jump and X: bottom right */
+#touch .acts {
+  right: calc(env(safe-area-inset-right) + 3vmin);
+  bottom: calc(env(safe-area-inset-bottom) + 3vmin);
+  width: clamp(180px, 34vmin, 270px);
+  height: clamp(130px, 26vmin, 210px);
+}
+
+#touch .btn {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 79, 216, 0.7);
+  background: rgba(20, 14, 48, 0.5);
+  color: #fff;
+  font: inherit;
+  box-shadow: 0 0 12px rgba(255, 79, 216, 0.35);
+}
+#touch .btn[hidden] {
+  display: none;
+}
+#touch .btn.on {
+  background: rgba(255, 79, 216, 0.55);
+  box-shadow: 0 0 18px rgba(255, 79, 216, 0.8);
+}
+
+#touch .acts .jump {
+  --b: clamp(78px, 15vmin, 120px);
+  width: var(--b);
+  height: var(--b);
+  right: 0;
+  top: 0;
+  font-size: calc(var(--b) * 0.2);
+}
+#touch .acts .act {
+  --b: clamp(66px, 12.5vmin, 100px);
+  width: var(--b);
+  height: var(--b);
+  left: 0;
+  bottom: 0;
+  font-size: calc(var(--b) * 0.36);
+  border-color: rgba(79, 216, 255, 0.7);
+  box-shadow: 0 0 12px rgba(79, 216, 255, 0.35);
+}
+
+/* Small system buttons: top right */
+#touch .sys {
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  flex-direction: row-reverse;
+  gap: 10px;
+}
+#touch .sys .btn {
+  position: static;
+  min-width: 54px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  border-color: rgba(216, 208, 255, 0.55);
+  box-shadow: none;
+}
+
+/* Which controls each scene needs */
+body.touch[data-scene='play'] #touch .pad,
+body.touch[data-scene='arcade'] #touch .pad,
+body.touch[data-scene='initials'] #touch .pad,
+body.touch[data-scene='play'] #touch .acts {
+  display: block;
+}
+body.touch[data-scene='arcade'] #touch .sys,
+body.touch[data-scene='title'] #touch .sys,
+body.touch[data-scene='select'] #touch .sys,
+body.touch[data-scene='play'] #touch .sys,
+body.touch[data-scene='pause'] #touch .sys,
+body.touch[data-scene='initials'] #touch .sys {
+  display: flex;
+}
+/* Save button sits bottom right on the initials screen, where the thumb is */
+body.touch[data-scene='initials'] #touch .sys {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom) + 6vmin);
+  right: calc(env(safe-area-inset-right) + 6vmin);
+}
+body.touch[data-scene='initials'] #touch .sys .btn {
+  height: 64px;
+  min-width: 120px;
+  font-size: 22px;
+}
