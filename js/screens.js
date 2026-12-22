@@ -43,8 +43,12 @@
 
   function neonTitle(g, t, y) {
     const hue = (t * 2) % 360;
-    T(g, 'SAVE YOUR', VW / 2, y, { scale: 4, align: 'center', color: '#ffffff', glow: `hsl(${hue},100%,60%)`, glowBlur: 12, shadow: '#3a0050' });
-    T(g, 'FRIENDS', VW / 2, y + 34, { scale: 5, align: 'center', color: '#ffe14f', glow: `hsl(${(hue + 120) % 360},100%,60%)`, glowBlur: 14, shadow: '#5a2000' });
+    // at Christmas the two lines glow red and green, swapping over
+    const swap = Math.floor(t / 30) % 2 === 0;
+    const glowA = S.festive ? (swap ? '#ff2a2a' : '#2adc4a') : `hsl(${hue},100%,60%)`;
+    const glowB = S.festive ? (swap ? '#2adc4a' : '#ff2a2a') : `hsl(${(hue + 120) % 360},100%,60%)`;
+    T(g, 'SAVE YOUR', VW / 2, y, { scale: 4, align: 'center', color: '#ffffff', glow: glowA, glowBlur: 12, shadow: S.festive ? '#3a0000' : '#3a0050' });
+    T(g, 'FRIENDS', VW / 2, y + 34, { scale: 5, align: 'center', color: '#ffe14f', glow: glowB, glowBlur: 14, shadow: S.festive ? '#003a10' : '#5a2000' });
   }
 
   function boardTable(g, list, x, y, highlight, rows, t) {
@@ -132,6 +136,7 @@
         S.xmas.tree(g, 46, 132, t);
         S.xmas.tree(g, VW - 46, 132, t);
         S.xmas.fairyLights(g, t, 2);
+        S.xmas.snow(g, t);
       }
       neonTitle(g, t, 22);
       const lv = game.titleLevel;
@@ -160,7 +165,7 @@
       if (S.festive) {
         const c = Math.floor(t / 20) % 2;
         T(g, 'MERRY CHRISTMAS!', VW / 2, 224, { scale: 2, align: 'center', color: c ? '#ff3a3a' : '#3cdc5a', shadow: '#000' });
-        T(g, 'OPEN THE PRESENTS FOR POWER-UPS', VW / 2, 242, { align: 'center', color: '#ffd21f' });
+        T(g, 'OPEN THE PRESENTS FOR SURPRISES', VW / 2, 242, { align: 'center', color: '#ffd21f' });
       }
       // a little runner crossing the screen
       const px = ((t * 1.5) % (VW + 40)) - 20;

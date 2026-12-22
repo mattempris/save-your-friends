@@ -1,6 +1,7 @@
 'use strict';
 // Christmas 2026: a greeting after loading, snow on every level and the title, Santa hats (drawn in art.js),
-// a festive title screen and a present on every floor that gives a random power-up.
+// a festive title screen and a present on every floor with a surprise inside.
+// The surprises never change your time, so Christmas times are fair against everyone else's.
 // It is on until midnight at the start of 1 January 2027 (the player's own clock), then switches off by itself.
 // For testing: add ?xmas to the address to force it on, or ?noxmas to force it off.
 
@@ -20,10 +21,17 @@
   const flakes = [];
   for (let k = 0; k < 120; k++) flakes.push({ x: Math.random() * VW, y: Math.random() * VH, z: 0.35 + Math.random() * 0.95, ph: Math.random() * 6.3 });
 
+  // a SNOW STORM! present adds a blizzard for a while
+  const storm = [];
+  for (let k = 0; k < 260; k++) storm.push({ x: Math.random() * VW, y: Math.random() * VH, z: 0.6 + Math.random() * 1.2, ph: Math.random() * 6.3 });
+  let stormUntil = 0;
+
   function snow(g, t, camX = 0) {
-    for (const f of flakes) {
-      const x = (((f.x - camX * 0.35 * f.z + Math.sin(t * 0.025 + f.ph) * 7) % VW) + VW) % VW;
-      const y = (f.y + t * 0.4 * f.z) % VH;
+    const list = t < stormUntil ? flakes.concat(storm) : flakes;
+    const wind = t < stormUntil ? 2.2 : 0;
+    for (const f of list) {
+      const x = (((f.x - camX * 0.35 * f.z - t * wind * f.z + Math.sin(t * 0.025 + f.ph) * 7) % VW) + VW) % VW;
+      const y = (f.y + t * (wind ? 1.1 : 0.4) * f.z) % VH;
       const big = f.z > 1;
       g.globalAlpha = 0.45 + f.z * 0.4;
       r(g, Math.round(x), Math.round(y), big ? 2 : 1, big ? 2 : 1, '#ffffff');
@@ -117,11 +125,17 @@
   }
 
   // ---------------- presents on every floor ----------------
+  // None of these change how fast you can finish: giant mode only changes how you look.
   const GIFTS = [
-    { text: 'SUPER SPEED!', colors: ['#ffe14f', '#ff4fd8'], go: (game) => (game.player.speedT = game.SPEED_T) },
-    { text: 'MOON JUMP!', colors: ['#d8e8ff', '#4fd8ff'], go: (game) => (game.player.moonT = 480) },
     { text: 'GIANT MODE!', colors: ['#ff8a1f', '#ff4f4f'], go: (game) => (game.player.bigT = 480) },
-    { text: 'COIN!', colors: ['#ffd21f', '#ff8a1f'], go: (game, p) => game.collectCoin({ kind: 'coin', x: p.x, y: p.y - 20 }) },
+    {
+      text: 'HO HO HO!', colors: ['#ff3a3a', '#3cdc5a'],
+      go: (game, p) => {
+        S.audio.play('cheer');
+        for (let k = 0; k < 8; k++) game.spawn(p.x, p.y - 30, 12, { color: ['#ff3a3a', '#3cdc5a', '#ffd21f', '#ffffff'][k % 4], life: 60, spread: 4 });
+      },
+    },
+    { text: 'SNOW STORM!', colors: ['#ffffff', '#4fb8ff'], go: (game) => (stormUntil = game.t + 480) },
   ];
   const WRAP = [['#e02828', '#ffd21f'], ['#2ea043', '#ffffff'], ['#2e7ae0', '#ffd21f'], ['#ff4fd8', '#ffffff'], ['#ffd21f', '#e02828']];
 
