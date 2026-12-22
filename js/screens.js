@@ -23,7 +23,7 @@
     }
     g.globalAlpha = 1;
     // synth grid floor
-    g.strokeStyle = 'rgba(255,43,214,0.35)';
+    g.strokeStyle = S.festive ? 'rgba(170,220,255,0.35)' : 'rgba(255,43,214,0.35)';
     g.lineWidth = 1;
     const horizon = 200;
     for (let k = 0; k < 8; k++) {
@@ -128,6 +128,11 @@
     title(g, game) {
       const t = game.t;
       starfield(g, t);
+      if (S.festive) {
+        S.xmas.tree(g, 46, 132, t);
+        S.xmas.tree(g, VW - 46, 132, t);
+        S.xmas.fairyLights(g, t, 2);
+      }
       neonTitle(g, t, 22);
       const lv = game.titleLevel;
       const lvCol = ['#4fd8ff', '#9cff4a', '#ffb43f', '#ff4fd8', '#ff4f4f'][lv - 1] || '#4fd8ff';
@@ -152,6 +157,11 @@
       }
       const more = game.maxLevel() > 1 ? S.say('{ } CHOOSE LEVEL    ', 'LEVEL BUTTON CHOOSES    ') : '';
       T(g, more + S.say('L  FULL LEADERBOARD', 'TIMES  FULL LEADERBOARD'), VW / 2, 256, { align: 'center', color: '#8a80b0' });
+      if (S.festive) {
+        const c = Math.floor(t / 20) % 2;
+        T(g, 'MERRY CHRISTMAS!', VW / 2, 224, { scale: 2, align: 'center', color: c ? '#ff3a3a' : '#3cdc5a', shadow: '#000' });
+        T(g, 'OPEN THE PRESENTS FOR POWER-UPS', VW / 2, 242, { align: 'center', color: '#ffd21f' });
+      }
       // a little runner crossing the screen
       const px = ((t * 1.5) % (VW + 40)) - 20;
       const who = S.art.CHAR_ORDER[Math.floor((t * 1.5) / (VW + 40)) % S.art.CHAR_ORDER.length];

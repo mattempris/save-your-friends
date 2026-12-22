@@ -57,6 +57,7 @@
       S.art.useLevel(level);
       const builders = { 1: S.buildLevel1, 2: S.buildLevel2, 3: S.buildLevel3, 4: S.buildLevel4, 5: S.buildLevel5 };
       this.world = (builders[level] || S.buildLevel1)();
+      if (S.xmas) S.xmas.addPresents(this.world);
       const st = this.world.start;
       this.player = new S.Player(st.x, st.y, st.facing);
       this.player.char = this.character;
@@ -411,6 +412,7 @@
       if (inp.hit('mute')) S.audio.toggleMute();
       switch (this.scene) {
         case 'loading': return this.updLoading();
+        case 'greeting': return S.xmas.updGreeting(this);
         case 'title':
           {
             const max = this.maxLevel();
@@ -488,7 +490,7 @@
       const real = this.tasksDone / this.tasks.length;
       const minT = Math.min(1, (this.t - this.loadStart) / 70);
       this.loadProgress = Math.min(real, minT);
-      if (real >= 1 && minT >= 1) this.scene = 'title';
+      if (real >= 1 && minT >= 1) this.scene = S.xmas ? S.xmas.afterLoading(this) : 'title';
     },
 
     // Character select: left/right (or tap a character) to choose, Enter/Jump (or tap it again) to play.
@@ -642,6 +644,7 @@
       g.globalCompositeOperation = 'source-over';
       switch (this.scene) {
         case 'loading': return S.screens.loading(g, this);
+        case 'greeting': return S.xmas.greeting(g, this);
         case 'title': return S.screens.title(g, this);
         case 'select': return S.screens.select(g, this);
         case 'board': return S.screens.board(g, this, -1, 'LEVEL ' + this.titleLevel + ' TIMES', this.titleLevel);
@@ -651,6 +654,7 @@
         case 'arcade': return S.arcade.draw(g, this);
       }
       this.renderWorld(g);
+      if (S.festive && S.xmas) S.xmas.snow(g, this.t, this.cam.x);
       S.screens.hud(g, this);
       if (this.player.state === 'dead') S.screens.dead(g, this);
       if (this.scene === 'pause') S.screens.pause(g);

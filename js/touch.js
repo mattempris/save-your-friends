@@ -7,7 +7,7 @@
   const S = SYF, inp = S.input;
 
   // What a tap on the game picture (not on a button) does in each scene.
-  const TAP = { title: 'Enter', board: 'Enter', pause: 'KeyP', complete: 'Enter', results: 'Enter', next: 'Enter' };
+  const TAP = { greeting: 'Enter', title: 'Enter', board: 'Enter', pause: 'KeyP', complete: 'Enter', results: 'Enter', next: 'Enter' };
 
   const layer = document.createElement('div');
   layer.id = 'touch';

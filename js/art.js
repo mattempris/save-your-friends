@@ -886,7 +886,7 @@ const CHARS = {
 // Potato heroes: one round body; the head draws the top half, the body the bottom half.
 function potato(name, short, skin, dark, extra) {
   return {
-    name, short, arm: dark, hand: dark, legC: dark, shoe: dark, thinLegs: true,
+    name, short, arm: dark, hand: dark, legC: dark, shoe: dark, thinLegs: true, hatTop: -22, hatWide: true,
     head(g, dy) {
       r(g, -4, -22 + dy, 9, 1, skin);
       r(g, -5, -21 + dy, 11, 8, skin);
@@ -895,7 +895,7 @@ function potato(name, short, skin, dark, extra) {
       r(g, 4, -18 + dy, 1, 2, EYE);
       r(g, 1, -15 + dy, 4, 1, dark);
       r(g, 2, -14 + dy, 2, 1, dark);
-      if (extra) extra(g, dy);
+      if (extra && !SYF.festive) extra(g, dy); // at Christmas the Santa hat replaces their own
     },
     body(g, dy) {
       r(g, -5, -13 + dy, 11, 7, skin);
@@ -934,8 +934,20 @@ let C = CHARS.girl; // the character currently being drawn
 
 let HELD = null; // item held by the character being drawn
 let MASKED = false; // wearing a gas mask without holding it
+// Christmas: a Santa hat sitting on the top of the head, the tip flopping backwards.
+function santaHat(g, top) {
+  const w = C.hatWide ? 11 : 9, x0 = -Math.floor(w / 2);
+  const b = top - 2;
+  r(g, x0, b, w, 2, '#f4f4f4');
+  r(g, x0 + 1, b - 2, w - 2, 2, '#d8202a');
+  r(g, x0 + 2, b - 4, w - 5, 2, '#d8202a');
+  r(g, x0, b - 5, 5, 2, '#d8202a');
+  r(g, x0 + 3, b - 2, 2, 1, '#ff6a6a');
+  r(g, x0 - 2, b - 6, 3, 3, '#ffffff');
+}
 function head(g, dy = 0) {
   C.head(g, dy);
+  if (SYF.festive) santaHat(g, (C.hatTop || -21) + dy);
   if (HELD === 'mask' || MASKED) {
     r(g, -2, -18 + dy, 7, 4, '#2a3040');
     r(g, 1, -18 + dy, 3, 2, '#9ae8ff');
