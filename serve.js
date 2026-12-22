@@ -167,3 +167,13 @@ server.listen(port, '0.0.0.0', () => {
   console.log('  Leaderboards saved in: ' + dataFile);
   console.log('Open the network address on the tablet. It must be on the same Wi-Fi. Press Ctrl+C to stop.');
 });
+
+// Railway sends SIGTERM to the old server when a new deploy goes live.
+// Stop cleanly (exit code 0) so the hand-over is not reported as a crash.
+// Scores are written synchronously, so nothing is lost by exiting here.
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  });
+}
